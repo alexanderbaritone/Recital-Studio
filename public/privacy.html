@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5e0b1f">
+<title>Privacy and about · Recital Studio</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#130b0e);--ink:light-dark(#1c1114,#f3e9ec);--mute:light-dark(#6b5a60,#b8a5ab);--line:light-dark(#eadfe2,#33242a)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{background:#5e0b1f;color:#fbeff2;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
+header a{color:#fbeff2;font:700 20px "Playfair Display",Georgia,serif;text-decoration:none}
+main{max-width:44rem;margin:0 auto;padding:24px 20px 60px}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.15}h1{font-size:36px;margin:8px 0 16px}h2{font-size:22px;margin:28px 0 6px}
+p,li{color:var(--mute)}b{color:var(--ink)}a{color:inherit}
+</style>
+</head>
+<body>
+<header><a href="./">‹ Recital Studio</a></header>
+<main>
+<h1>Privacy and about</h1>
+<p>Recital Studio is a practice studio for classical singers, pianists, conductors, and string, brass and woodwind players.</p>
+
+<h2>What stays on your device</h2>
+<p>Your recordings, videos, practice time, streak, goals, events and practice plans are saved <b>only in this browser on this device</b>. They are never uploaded. Clearing the browser's site data, or uninstalling the app, deletes them, so use <b>Download a backup</b> in the practice planner to keep a copy.</p>
+
+<h2>What goes to the AI service</h2>
+<p>Some features are written by Claude, an AI model made by Anthropic: the challenge analysis and fingering of PDF scores, conductor score markup, IPA and translations of uploaded songs, and notes on pieces in the repertoire and listening room. When you use one of them, <b>the text of your request and images of the score pages it needs</b> are sent through this site's server to Anthropic's API to produce the answer. Nothing is sent until you press the button for that feature. Recordings and videos are never sent. See <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic's privacy policy</a> for how the API handles data.</p>
+<p>To keep costs fair, the server counts AI requests per visitor per day, using a one-way fingerprint (a hash) of your internet address. The counts are deleted after two days.</p>
+
+<h2>Reminders</h2>
+<p>If you turn on <b>reminders even when the app is closed</b>, your browser gives this site a delivery address for notifications, and the app sends the server the text and times of your reminders for the coming week. They are deleted once delivered, or when you turn reminders off.</p>
+
+<h2>Microphone and camera</h2>
+<p>The microphone and camera are used only while you record, tune or use the beat coach, and the sound and picture stay on your device.</p>
+
+<h2>Credits</h2>
+<p>Music engraving by <a href="https://www.vexflow.com/" rel="noopener">VexFlow</a> (MIT) and <a href="https://opensheetmusicdisplay.org/" rel="noopener">OpenSheetMusicDisplay</a> (BSD-3-Clause); PDF reading by <a href="https://mozilla.github.io/pdf.js/" rel="noopener">PDF.js</a> (Apache-2.0); PDF writing by <a href="https://pdf-lib.js.org/" rel="noopener">pdf-lib</a> (MIT); fonts Inter, Playfair Display and Noto Sans (SIL Open Font License).</p>
+</main>
+</body>
+</html>

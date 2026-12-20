@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `npm run dev`. .dev.vars is never committed.
+ANTHROPIC_API_KEY=sk-ant-...
+# from `npm run vapid` (put the public key in wrangler.jsonc too, or here for local tests)
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+# optional: people must type this once before using the AI features
+ACCESS_CODE=

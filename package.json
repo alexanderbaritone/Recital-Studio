@@ -1,0 +1,25 @@
+{
+  "name": "recital-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recital Studio: a practice studio for classical musicians, as an installable web app with a Cloudflare Worker for the AI features and reminders.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-sw.mjs",
+    "dev": "npm run build && wrangler dev --test-scheduled",
+    "deploy": "npm run build && wrangler deploy",
+    "db:init": "wrangler d1 migrations apply recital-studio --remote",
+    "db:init:local": "wrangler d1 migrations apply recital-studio --local",
+    "vapid": "node scripts/vapid-keys.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,31 @@
+// Cloudflare Worker settings. See README.md for the one-time setup.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "recital-studio",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // the app itself: everything in ./public is served as static files; /api/* reaches the Worker
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "recital-studio",
+      // replace with the id that `npx wrangler d1 create recital-studio` prints
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // send due reminders every 5 minutes
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "DAILY_LIMIT": "40",
+    "MODEL": "claude-opus-5-5",
+    // a contact address push services can use if something goes wrong
+    "VAPID_SUBJECT": "mailto:you@example.com",
+    // public half of the reminder key pair (from `npm run vapid`); the private half is a secret
+    "VAPID_PUBLIC_KEY": ""
+  }
+  // secrets (never in this file): npx wrangler secret put ANTHROPIC_API_KEY / VAPID_PRIVATE_KEY / ACCESS_CODE
+}
