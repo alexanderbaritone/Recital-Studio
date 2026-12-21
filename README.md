@@ -9,6 +9,7 @@ This repository is the **web app** version. It installs to a phone's Home Screen
 public/            the app (static files, no build step for the app itself)
   index.html       the whole app shell; each feature is a script beside it
   web.js           web services the app asks for: AI, file saving, offline updates, install button
+  onboard.js       welcome questions that build a personal practice plan
   push.js          reminders even when the app is closed (Web Push)
   sw.js            service worker: offline cache + showing reminders (version filled in by npm run build)
   vendor/          VexFlow, OpenSheetMusicDisplay, pdf.js, pdf-lib and fonts, served locally
@@ -20,6 +21,7 @@ scripts/           build-sw.mjs, vapid-keys.mjs, make-icons.mjs
 
 ## How it works
 
+- **Welcome questions** (`public/onboard.js`): on the first visit, the app asks what you play (and your voice type or instrument), your level, which days and how long you can practise, and up to three goals, plus an optional performance or audition date. It then builds a weekly plan from the answers: a daily warm-up, a main block for the top goal, and alternating blocks for the others, each linked to the tool it uses. The plan goes into the practice planner, with a countdown and checklist if you gave a date. The answers also set the streak goal, the instrument and the sight-reading level. The home screen shows today's sessions. To answer the questions again, use **More → Your instrument and goals**.
 - **Everything in `public/` is served as static files** by Cloudflare. A musician's data (repertoire, streak, planner, recordings) stays in their browser's storage. Nothing about them is kept on the server.
 - **The AI features** (score analysis, fingering, translations, recording feedback) call `/api/ask`. The Worker holds the Anthropic API key and forwards the request to Claude, then streams the answer back. Each visitor gets a daily allowance (`DAILY_LIMIT`), counted per hashed IP address. You can also require an access code (`ACCESS_CODE`).
 - **Reminders** use Web Push. The phone tells the Worker which reminders it wants over the next 7 days, and a cron job every 5 minutes sends a contentless push when one is due. The service worker then fetches the reminder text. Because the push carries no text, no encryption library is needed.

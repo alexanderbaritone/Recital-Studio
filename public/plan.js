@@ -239,5 +239,13 @@ $('plRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
 if(window.REP){const seen=new Set();$('plRepList').innerHTML=REP.W.map(w=>{const t=`${w.t}, ${w.c}`;if(seen.has(t))return'';seen.add(t);return`<option value="${esc(t)}">`}).join('')}
 addEventListener('rs-view',e=>{if(e.detail==='plan'){P.inbox.forEach(x=>x.read=true);save();badge();draw()}});
 addEventListener('rs-practice',()=>{if(!$('v-plan').hidden&&!dlg.open&&!document.activeElement?.closest('#plV input,#plV select'))summary()});
+// the welcome questions (onboard.js) install their plan through this; their items carry src:'onboard' and replace each other
+RS.planApply=({plans=[],events=[],goals=[],on})=>{const mine=x=>x.src==='onboard';
+ P.plans=P.plans.filter(x=>!mine(x)).concat(plans.map(x=>({id:uid(),from:today(),until:'',goalId:'',notes:'',...x,src:'onboard'})));
+ P.events=P.events.filter(x=>!mine(x)).concat(events.map(x=>({id:uid(),time:'',place:'',program:[],notes:'',...x,src:'onboard'})));
+ P.goals=P.goals.filter(x=>!mine(x)).concat(goals.map(x=>({id:uid(),created:today(),pct:0,notes:'',...x,src:'onboard'})));
+ if(on!==undefined)P.set.on=!!on;save();badge();if(!$('v-plan').hidden)draw()};
+RS.planDay=k=>sessionsOn(k||today()).map(s=>({what:s.p.what,min:s.p.min,time:s.p.time,tool:s.p.tool,done:!!isDone(s),mine:s.p.src==='onboard'}));
+RS.planToday=today;RS.planAddDays=addD;
 badge();setTimeout(check,3000);
 }

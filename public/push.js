@@ -15,6 +15,8 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let pub=null;const keyReady=fetch('api/push/key',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>(pub=j&&j.key)||null).catch(()=>null);
 RSWeb.pushOn=()=>!!(st.on&&'Notification'in window&&Notification.permission==='granted');
+// the welcome questions turn reminders on through this, and show what it says
+RSWeb.pushEnable=async()=>{await enable();return{on:RSWeb.pushOn(),msg:$('mPushS').textContent}};
 
 const post=(path,body,keepalive)=>fetch('api/push/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:st.id,key:st.key,...body}),keepalive});
 const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
