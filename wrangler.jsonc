@@ -23,9 +23,8 @@
     "DAILY_LIMIT": "40",
     "MODEL": "claude-opus-5-5",
     // a contact address push services can use if something goes wrong
-    "VAPID_SUBJECT": "mailto:you@example.com",
-    // public half of the reminder key pair (from `npm run vapid`); the private half is a secret
-    "VAPID_PUBLIC_KEY": ""
+    "VAPID_SUBJECT": "mailto:you@example.com"
   }
-  // secrets (never in this file): npx wrangler secret put ANTHROPIC_API_KEY / VAPID_PRIVATE_KEY / ACCESS_CODE
+  // secrets (never in this file): ANTHROPIC_API_KEY and, optionally, ACCESS_CODE. The reminder keys are made by the
+  // server itself on first use; to use your own, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets.
 }

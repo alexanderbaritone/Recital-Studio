@@ -32,7 +32,7 @@ export default {
     const path = url.pathname;
     try {
       if (path === "/api/ask") return req.method === "GET" ? askStatus(env) : await ask(req, env, ctx);
-      if (path === "/api/push/key") return env.VAPID_PUBLIC_KEY ? json({ key: env.VAPID_PUBLIC_KEY }) : fail(404, "off", "Reminders from the server aren't set up.");
+      if (path === "/api/push/key") return json({ key: (await vapidKeys(env)).pub });
       if (path.startsWith("/api/push/") && req.method === "POST") return await push(path.slice(10), req, env);
       if (path.startsWith("/api/")) return fail(404, "not_found", "Not found.");
     } catch (e) {
@@ -135,7 +135,6 @@ const ID = /^[A-Za-z0-9_-]{16,64}$/;
 type Item = { at: number; body: string; tag: string; url: string };
 
 async function push(action: string, req: Request, env: Env): Promise<Response> {
-  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return fail(404, "off", "Reminders from the server aren't set up.");
   let b: { id?: unknown; key?: unknown; sub?: unknown; items?: unknown };
   try { b = await req.json(); } catch { return fail(400, "bad_request", "The request couldn't be read."); }
   const id = typeof b.id === "string" && ID.test(b.id) ? b.id : "", key = typeof b.key === "string" && ID.test(b.key) ? b.key : "";
@@ -187,14 +186,14 @@ async function sendDue(env: Env) {
     env.DB.prepare("DELETE FROM usage WHERE k < ?1").bind(new Date(now - 2 * 864e5).toISOString().slice(0, 10)),
     env.DB.prepare("DELETE FROM items WHERE sent IS NOT NULL AND sent < ?1").bind(now - 2 * 864e5),
   ]);
-  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return;
+  const keys = await vapidKeys(env);
   const { results } = await env.DB.prepare(
     "SELECT DISTINCT s.id AS id, s.sub AS sub FROM items i JOIN subs s ON s.id = i.sub_id WHERE i.sent IS NULL AND i.at <= ?1",
   ).bind(now + 30_000).all<{ id: string; sub: string }>();
   for (const r of results) {
     await env.DB.prepare("UPDATE items SET sent = ?2 WHERE sub_id = ?1 AND sent IS NULL AND at <= ?3").bind(r.id, now, now + 30_000).run();
     const sub = JSON.parse(r.sub) as { endpoint: string };
-    const res = await sendPush(sub.endpoint, env).catch((e) => { console.error("push failed", e); return null; });
+    const res = await sendPush(sub.endpoint, env, keys).catch((e) => { console.error("push failed", e); return null; });
     // the browser dropped the subscription: forget the device
     if (res && (res.status === 404 || res.status === 410))
       await env.DB.batch([env.DB.prepare("DELETE FROM items WHERE sub_id = ?1").bind(r.id), env.DB.prepare("DELETE FROM subs WHERE id = ?1").bind(r.id)]);
@@ -202,12 +201,35 @@ async function sendDue(env: Env) {
   }
 }
 
+/* The reminder key pair: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY when both are set, otherwise a pair this server
+   makes on first use and keeps in its own database (table conf), so reminders work with no key setup. */
+type Keys = { pub: string; d: string };
+let cached: Keys | null = null;
+async function vapidKeys(env: Env): Promise<Keys> {
+  if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) return { pub: env.VAPID_PUBLIC_KEY, d: env.VAPID_PRIVATE_KEY };
+  if (cached) return cached;
+  const read = async () => {
+    const row = await env.DB.prepare("SELECT v FROM conf WHERE k = 'vapid'").first<{ v: string }>();
+    return row ? (JSON.parse(row.v) as Keys) : null;
+  };
+  let k = await read();
+  if (!k) {
+    const pair = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    const jwk = (await crypto.subtle.exportKey("jwk", pair.privateKey)) as JsonWebKey;
+    const raw = new Uint8Array([4, ...b64uDecode(jwk.x!), ...b64uDecode(jwk.y!)]);
+    // two first requests at once: the first insert wins and both use it
+    await env.DB.prepare("INSERT OR IGNORE INTO conf (k, v) VALUES ('vapid', ?1)").bind(JSON.stringify({ pub: b64u(raw), d: jwk.d })).run();
+    k = await read();
+  }
+  return (cached = k!);
+}
+
 /* VAPID (RFC 8292): a short-lived ES256 token that proves the push comes from this server. */
-async function sendPush(endpoint: string, env: Env): Promise<Response> {
-  const pub = b64uDecode(env.VAPID_PUBLIC_KEY!);
+async function sendPush(endpoint: string, env: Env, keys: Keys): Promise<Response> {
+  const pub = b64uDecode(keys.pub);
   const key = await crypto.subtle.importKey(
     "jwk",
-    { kty: "EC", crv: "P-256", d: env.VAPID_PRIVATE_KEY, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true },
+    { kty: "EC", crv: "P-256", d: keys.d, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true },
     { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"],
   );
   const head = b64u(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
@@ -217,7 +239,7 @@ async function sendPush(endpoint: string, env: Env): Promise<Response> {
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(`${head}.${claims}`)));
   return fetch(endpoint, {
     method: "POST",
-    headers: { Authorization: `vapid t=${head}.${claims}.${b64u(sig)}, k=${env.VAPID_PUBLIC_KEY}`, TTL: "43200", Urgency: "high", "Content-Length": "0" },
+    headers: { Authorization: `vapid t=${head}.${claims}.${b64u(sig)}, k=${keys.pub}`, TTL: "43200", Urgency: "high", "Content-Length": "0" },
   });
 }
 
