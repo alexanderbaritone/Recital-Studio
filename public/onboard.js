@@ -33,7 +33,7 @@ const rep=s=>['Repertoire: learn and polish your pieces',s+'-rep',3,{perform:3,a
  drills=s=>['Rhythm and speed drills with the metronome',s+'-metronome',1,{technique:1.5,audition:1}],
  tune=s=>['Intonation: tuner and drone',s+'-tune',1,{intonation:3,audition:.5}];
 const BLOCKS={
- voice:[rep('voice'),['Sight singing','voice-sight',1.5,{reading:3,ear:1.5}],['Diction: IPA and translation of your texts','voice-translate',1,{diction:3,perform:1,audition:1,repertoire:.5}],
+ voice:[rep('voice'),['Sing your songs through with the Accompanist','voice-accomp',1.5,{perform:3,audition:2,repertoire:2}],['Sight singing','voice-sight',1.5,{reading:3,ear:1.5}],['Diction: IPA and translation of your texts','voice-translate',1,{diction:3,perform:1,audition:1,repertoire:.5}],
   ['Technique: scales and agility with the metronome','voice-metronome',1.5,{technique:3,audition:.5}],['Score study: map the hard spots','voice-score',.8,{perform:1,audition:1,repertoire:1}],listen('voice')],
  piano:[rep('piano'),['Technique: études and hard passages, slow to fast','piano-metronome',2,{technique:3,audition:1}],['Sight reading','piano-reading',1.5,{reading:3,ear:.5}],
   ['Fingering and analysis of your pieces','piano-score',.8,{repertoire:1,perform:1,technique:1}],listen('piano')],

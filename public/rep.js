@@ -21,7 +21,7 @@ W.forEach(w=>w.s=norm([w.t,w.c,w.f,w.n,w.r,w.e,LANG[w.l]||'',w.k==='v'?'voice so
 
 function filtered(ignoreRegion){
  const ins=$('fi').value,q=norm($('q').value.trim()).split(/\s+/).filter(Boolean),l=$('fl').value,v=$('fv').value,e=$('fe').value,d=+$('fd').value,c=$('fc').value;
- return W.filter(w=>(!kind||w.k===kind)&&(!ins||w.ins===ins)&&(!l||w.l===l)&&(!v||(w.k==='v'&&(w.v==='any'||w.v.split(',').includes(v)||w.v.includes('any'))))&&(!e||w.e===e)&&(!d||w.d===d)&&(!c||w.g.includes(c))&&(ignoreRegion||!region||w.r===region)&&(!favOnly||fav.has(key(w)))&&q.every(t=>w.s.includes(t)))}
+ return W.filter(w=>(!kind||w.k===kind)&&(!ins||w.ins===ins)&&(!l||w.l===l)&&(!v||(w.k==='v'&&(w.v==='any'||w.v.split(',').includes(v)||w.v.includes('any'))))&&(!e||w.e===e)&&(!$('fa').checked||(RS.accompFor&&RS.accompFor(w)))&&(!d||w.d===d)&&(!c||w.g.includes(c))&&(ignoreRegion||!region||w.r===region)&&(!favOnly||fav.has(key(w)))&&q.every(t=>w.s.includes(t)))}
 
 const dots=d=>`<span class="dots" title="Difficulty ${d} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=d?'f':''}"></i>`).join('')}</span>`;
 function row(w){const isO=open===w.i,voices=w.v?w.v.split(',').map(x=>VOICE[x]||x).join(', '):'';
@@ -56,7 +56,7 @@ function render(){
  $('fav').classList.toggle('on',favOnly)}
 
 let tmr=0;$('q').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{limit=40;render()},120)};
-for(const id of['fl','fv','fi','fe','fd','fc','fs'])$(id).onchange=()=>{limit=40;if(id==='fl'||id==='fv'){if($(id).value&&kind!=='v')setKind('v')}render()};
+for(const id of['fl','fv','fa','fi','fe','fd','fc','fs'])$(id).onchange=()=>{limit=40;if(id==='fl'||id==='fv'||id==='fa'){if(id==='fa'&&!$(id).checked){render();return}if($(id).value&&kind!=='v')setKind('v')}render()};
 const setKind=k=>{kind=k;for(const b of document.querySelectorAll('#v-repertoire .seg button'))b.classList.toggle('on',b.dataset.k===k);if(k==='p'){$('fl').value='';$('fv').value=''}};
 document.querySelector('#v-repertoire .seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k);limit=40;render()};
 $('regions').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;limit=40;render()};
@@ -90,7 +90,7 @@ addEventListener('rs-view',e=>{if(e.detail!=='repertoire')return;const k=KIND[RS
  $('fiF').hidden=!'sbw'.includes(k);
  document.querySelector('#v-repertoire h1').textContent=LEAD[k][0];document.querySelector('#v-repertoire .lead').textContent=LEAD[k][1];
  $('q').placeholder=k==='v'?'Search title, composer, opera, language, challenge…':k==='p'?'Search title, composer, challenge…':'Search title, composer, instrument, "excerpt", challenge…';
- for(const id of['fl','fv'])$(id).closest('.field').hidden=k!=='v';render()});
+ for(const id of['fl','fv','fa'])$(id).closest('.field').hidden=k!=='v';if(k!=='v')$('fa').checked=false;render()});
 RS.sample.then(s=>{RS.hasSample=!!s;if(s&&open>=0)render()});
 render();
 }

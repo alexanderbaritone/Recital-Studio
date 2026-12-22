@@ -715,6 +715,17 @@ html{-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.searchbox{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap;overflow:visible}.tabs a{padding:8px 10px;font-size:14px;min-height:40px}.brand{font-size:20px}}
 @media(max-width:760px){.mgrid,.sgrid,.detail{grid-template-columns:minmax(0,1fr)}.drop{grid-template-columns:minmax(0,1fr)}.drop svg{display:none}}
 /* Accompanist */
+.subbar .tabs a[href="#voice-accomp"]::before{content:"";width:16px;height:16px;margin-right:6px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
+.subbar .tabs a[href="#voice-accomp"]:not([aria-current]){color:var(--mint);font-weight:600}
+.door li.feat{background:var(--mint);color:#062b24;font-weight:600}
+.acpromo{background:var(--cream);color:var(--vel);border-bottom:1px solid var(--line)}
+.acpromo .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.acpromo svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.acpromo p{margin:0;flex:1;font-size:15px;line-height:1.35;color:var(--ink)}.acpromo b{color:var(--vel)}
+.acpromo .pill{flex:none;white-space:nowrap}
+.acpx{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.acpx:hover{background:#0000000f}
+.acps{display:none}.filters #faF{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;gap:10px}
+@media(max-width:600px){.acpromo .wrap{gap:8px;padding-top:6px;padding-bottom:6px}.acpromo p{font-size:14px}.acpl{display:none}.acps{display:inline}.acpromo svg{display:none}.acpromo .pill{min-height:36px;padding:6px 12px;font-size:14px}.acpromo .pill .x{display:none}.acpx{width:36px;height:36px}}
 .acctl{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}.acctl .acsong{grid-column:1/-1}
 .acchk{gap:6px 20px;margin-top:6px}.acown{margin-top:14px;line-height:2}.acown .pill{margin:0 4px}
 .acbar{position:sticky;bottom:calc(var(--tabh) + 10px);z-index:30;display:flex;align-items:center;gap:10px;margin:14px 0;padding:8px 10px;color:var(--ink);border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px -14px #0007}
@@ -734,7 +745,7 @@ select{text-overflow:ellipsis}
  <a class="stkchip" id="stkChip" href="#streak" aria-label="Practice streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4-1.4 5-2.9 6.8C7.6 11 6.5 12.6 6.5 15a5.5 5.5 0 0 0 11 0c0-2.3-1-4-2.2-5.4-.2 1.3-.8 2.2-1.8 2.6.6-3.8-.3-7.2-1.5-9.7z"/></svg><b>0</b></a>
  <a class="pllink" id="plLink" href="#plan" aria-label="Practice planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v3M17 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/></svg><span>Planner</span><b id="plBadge" hidden>0</b></a></div>
  <nav class="secs" aria-label="Sections">
-  <a href="#voice-lab" data-s="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/></svg>Voice</a>
+  <a href="#voice-accomp" data-s="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/></svg>Voice</a>
   <a href="#piano-reading" data-s="piano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M13 5v14M18 5v14"/><path d="M6.5 5v8h3V5M16.5 5v8h3V5" fill="currentColor"/></svg>Piano</a>
   <a href="#conduct-library" data-s="conduct"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M17 3l4 4"/><circle cx="5.5" cy="18.5" r="2" fill="currentColor"/></svg>Conducting</a>
   <a href="#strings-tune" data-s="strings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5c-1.7 0-2.5 1.3-2.5 2.6 0 1 .6 1.6.6 2.4 0 .9-1.6 1.3-2.6 2.2-1.4 1.3-1.7 3.4-.4 5.2 1.4 1.9 4.2 2.4 6.2 1.2 2-1.2 2.6-3.6 1.6-5.4-.6-1.1-2.2-1.4-2.2-2.3 0-.7.9-1.2.9-2.5 0-1.8-.8-3.4-1.6-3.4z"/><path d="M4 21 21 4"/></svg>Strings</a>
@@ -743,6 +754,7 @@ select{text-overflow:ellipsis}
  </nav>
 </div>
 <div class="subbar"><nav class="tabs wrap" id="subnav" aria-label="Tools"></nav></div>
+<div class="acpromo" id="acPromo" hidden><div class="wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><p><b>Sing with the piano.</b><span class="acpl"> The Accompanist plays the piano part of 41 songs and arias in your key while the score follows along.</span><span class="acps"> 41 songs and arias, in your key.</span></p><a class="pill acc" href="#voice-accomp">Open<span class="x"> the Accompanist</span></a><button type="button" class="acpx" id="acPromoX" aria-label="Hide this">×</button></div></div>
 <div class="stkbar" id="stkBar" hidden><div class="wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4-1.4 5-2.9 6.8C7.6 11 6.5 12.6 6.5 15a5.5 5.5 0 0 0 11 0c0-2.3-1-4-2.2-5.4-.2 1.3-.8 2.2-1.8 2.6.6-3.8-.3-7.2-1.5-9.7z"/></svg><span id="stkBarT"></span><a href="#streak">Streak</a><button type="button" id="stkBarX" aria-label="Hide until tomorrow">×</button></div></div>
 </header>
 <p class="stktoast" id="stkToast" role="status" hidden></p>
@@ -752,7 +764,7 @@ select{text-overflow:ellipsis}
  <h1>Recital Studio</h1>
  <p class="lead">Six studios under one roof. Pick yours. <a class="homestk" href="#streak">Your practice streak and reminders</a> · <a class="homestk" href="#plan">Plan your year: performances, goals and practice</a></p>
  <div class="doors">
-  <a class="door" data-sec="voice" href="#voice-lab"><h2>Voice</h2><p>For singers: hear and see your projection, sing with a piano accompanist that follows the score, sight-sing in any key, listen closely to recordings, find arias and songs, and get the IPA and a translation of every text.</p><ul><li>Projection Lab</li><li>Accompanist: 41 songs and arias</li><li>Sight singing, levels 1–8</li><li>Listening room</li><li>Vocal repertoire</li><li>IPA and translations</li><li>Score analyzer</li><li>Metronome</li></ul><span class="go">Open the voice studio</span></a>
+  <a class="door" data-sec="voice" href="#voice-accomp"><h2>Voice</h2><p>For singers: hear and see your projection, sing with a piano accompanist that follows the score, sight-sing in any key, listen closely to recordings, find arias and songs, and get the IPA and a translation of every text.</p><ul><li class="feat">Accompanist: sing with the piano</li><li>Projection Lab</li><li>Sight singing, levels 1–8</li><li>Listening room</li><li>Vocal repertoire</li><li>IPA and translations</li><li>Score analyzer</li><li>Metronome</li></ul><span class="go">Open the voice studio</span></a>
   <a class="door" data-sec="piano" href="#piano-reading"><h2>Piano</h2><p>For pianists: sight reading on the grand staff in all 24 keys, a listening room, graded repertoire, and fingering printed on your own PDF.</p><ul><li>Sight reading, levels 1–8</li><li>Listening room</li><li>Piano repertoire</li><li>Fingering and score analysis</li><li>Metronome</li></ul><span class="go">Open the piano studio</span></a>
   <a class="door" data-sec="conduct" href="#conduct-library"><h2>Conducting</h2><p>For conductors: study symphonic scores, mark up your own and set your tempos, then check your beat patterns on video.</p><ul><li>Score library</li><li>Score markup</li><li>Beat coach</li><li>Metronome</li></ul><span class="go">Open the conducting studio</span></a>
   <a class="door" data-sec="strings" href="#strings-tune"><h2>Strings</h2><p>For violin, viola, cello and double bass: tune up and check your intonation, play scales against a drone with any bowing, and practise long bows.</p><ul><li>Tuner and intonation</li><li>Scales and drone</li><li>Long bows</li><li>String repertoire and excerpts</li><li>Listening room</li><li>Metronome drills</li></ul><span class="go">Open the strings studio</span></a>
@@ -1005,6 +1017,7 @@ select{text-overflow:ellipsis}
   <label class="field"><span>Era</span><select id="fe"><option value="">Any era</option><option>Renaissance</option><option>Baroque</option><option>Classical</option><option>Romantic</option><option>Late Romantic</option><option>20th century</option></select></label>
   <label class="field"><span>Difficulty</span><select id="fd"><option value="">Any level</option><option value="1">1 · Beginner</option><option value="2">2 · Early intermediate</option><option value="3">3 · Intermediate</option><option value="4">4 · Advanced</option><option value="5">5 · Professional</option></select></label>
   <label class="field"><span>Challenge</span><select id="fc"><option value="">Any challenge</option></select></label>
+  <label class="check field" id="faF"><input type="checkbox" id="fa"> Has a piano accompaniment to sing with</label>
   <label class="field"><span>Sort by</span><select id="fs"><option value="d">Easiest first</option><option value="-d">Hardest first</option><option value="c">Composer</option><option value="t">Title</option></select></label>
  </div>
 </div></section>
@@ -1465,7 +1478,7 @@ select{text-overflow:ellipsis}
 
 <nav class="tabbar" id="tabbar" aria-label="Main">
  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5h3v5H18V9.5"/></svg><span>Home</span></a>
- <a href="#voice-lab" data-s="voice" data-t="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/></svg><span>Voice</span></a>
+ <a href="#voice-accomp" data-s="voice" data-t="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/></svg><span>Voice</span></a>
  <a href="#piano-reading" data-s="piano" data-t="piano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM8 5v14M13 5v14M18 5v14"/><path d="M6.5 5v8h3V5M16.5 5v8h3V5" fill="currentColor"/></svg><span>Piano</span></a>
  <a href="#conduct-library" data-s="conduct" data-t="conduct"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M17 3l4 4"/><circle cx="5.5" cy="18.5" r="2" fill="currentColor"/></svg><span>Conduct</span></a>
  <button type="button" data-t="more" id="moreB" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg><span>More</span></button>
@@ -1518,7 +1531,7 @@ const SEC={
  strings:{name:'Strings',tools:[['tune','Tuner','tune'],['scales','Scales and drone','scales'],['bows','Long bows','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
  brass:{name:'Brass',tools:[['tune','Tuner','tune'],['slurs','Lip slurs','slurs'],['tonguing','Tonguing','artic'],['breath','Long tones','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
  winds:{name:'Woodwinds',tools:[['tune','Tuner','tune'],['scales','Scales and drone','scales'],['tonguing','Tonguing','artic'],['breath','Long tones','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
- voice:{name:'Voice',tools:[['lab','Projection Lab','lab'],['accomp','Accompanist','accomp'],['sight','Sight singing','sight'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['translate','IPA and translations','translate'],['score','Score analyzer','score'],['metronome','Metronome','metronome']]},
+ voice:{name:'Voice',tools:[['accomp','Accompanist','accomp'],['lab','Projection Lab','lab'],['sight','Sight singing','sight'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['translate','IPA and translations','translate'],['score','Score analyzer','score'],['metronome','Metronome','metronome']]},
  piano:{name:'Piano',tools:[['reading','Sight reading','reading'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['score','Fingering and analysis','score'],['metronome','Metronome','metronome']]},
  conduct:{name:'Conducting',tools:[['library','Score library','conductor'],['markup','Score markup','conductor'],['beat','Beat coach','conductor'],['metronome','Metronome','metronome']]}};
 const views=['home','streak','plan','lab','accomp','sight','reading','listen','repertoire','metronome','score','translate','conductor','tune','scales','slurs','artic','breath'];

@@ -63,7 +63,7 @@ RS.accompFor=w=>{if(!w||w.k!=='v')return null;const t=norm(w.t),c=norm(w.c).spli
 /* ---------- state ---------- */
 const KEY='rs-accomp';
 let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}})();
-st={song:st.song||'an-die-musik',keys:st.keys||{},rate:st.rate||1,ci:st.ci!==false,guide:!!st.guide,hold:st.hold!==false};
+st={seen:st.seen||0,song:st.song||'an-die-musik',keys:st.keys||{},rate:st.rate||1,ci:st.ci!==false,guide:!!st.guide,hold:st.hold!==false};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let grp=null,osmd=null,loading=null,cur=null,own=null,steps=[],events=[],endT=0,run=null,paused=null,fifths=0,minor=false,ts=[4,4],fileBpm=96,range=null,loadId=0;
 
@@ -194,6 +194,10 @@ $('acScore').addEventListener('click',e=>{if(!osmd||!steps.length)return;let bes
   if(e.clientX<b.left||e.clientX>b.right)continue;const d=e.clientY<b.top?b.top-e.clientY:e.clientY>b.bottom?e.clientY-b.bottom:0;
   if(d<dist){dist=d;best=+m[1]}}
  if(best==null||dist>60)return;$('acFrom').value=best+1;$('acFrom').onchange()});
+// a reminder on the other Voice pages that the Accompanist exists, until it is opened or hidden
+const promo=v=>{$('acPromo').hidden=!(RS.sec==='voice'&&v!=='accomp'&&!st.seen)};
+$('acPromoX').onclick=()=>{st.seen=1;keep();promo()};
+addEventListener('rs-view',e=>{promo(e.detail);if(e.detail==='accomp'&&!st.seen){st.seen=1;keep()}});
 addEventListener('rs-view',e=>{if(e.detail==='accomp'){if(!osmd&&!loadId){const s=S.find(x=>x.id===st.song)||S[0];load(s)}}else if(run)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
 
