@@ -23,12 +23,17 @@ p,li{color:var(--mute)}b{color:var(--ink)}a{color:inherit}
 <h1>Privacy and about</h1>
 <p>Recital Studio is a practice studio for classical singers, pianists, conductors, and string, brass and woodwind players.</p>
 
+<h2>Your account</h2>
+<p>To use Recital Studio you create an account. The server keeps your <b>email address</b>, your <b>username</b>, and a <b>one-way hash of your password</b> (never the password itself). If you continue with Google, it keeps your Google account's ID and email address instead of a password; Google tells us nothing else. For two-step verification it keeps the secret your authenticator app uses, and one-way hashes of your recovery codes. While you're signed in, a cookie holds a random sign-in token; the server keeps only a hash of it. Sessions end after 30 days, or when you sign out.</p>
+<p>To slow down password guessing, failed sign-in attempts are counted for 15 minutes, using a hash of your internet address and the name you typed. Your email is used only for signing in: no newsletters, and it isn't shared.</p>
+<p>You can delete your account at any time under <b>More → Account → Delete account</b>. That removes everything the server holds about you.</p>
+
 <h2>What stays on your device</h2>
 <p>Your recordings, videos, practice time, streak, goals, events and practice plans are saved <b>only in this browser on this device</b>. They are never uploaded. Clearing the browser's site data, or uninstalling the app, deletes them, so use <b>Download a backup</b> in the practice planner to keep a copy.</p>
 
 <h2>What goes to the AI service</h2>
 <p>Some features are written by Claude, an AI model made by Anthropic: the challenge analysis and fingering of PDF scores, conductor score markup, IPA and translations of uploaded songs, and notes on pieces in the repertoire and listening room. When you use one of them, <b>the text of your request and images of the score pages it needs</b> are sent through this site's server to Anthropic's API to produce the answer. Nothing is sent until you press the button for that feature. Recordings and videos are never sent. See <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic's privacy policy</a> for how the API handles data.</p>
-<p>To keep costs fair, the server counts AI requests per visitor per day, using a one-way fingerprint (a hash) of your internet address. The counts are deleted after two days.</p>
+<p>To keep costs fair, the server counts each account's AI requests per day. The counts are deleted after two days.</p>
 
 <h2>Reminders</h2>
 <p>If you turn on <b>reminders even when the app is closed</b>, your browser gives this site a delivery address for notifications, and the app sends the server the text and times of your reminders for the coming week. They are deleted once delivered, or when you turn reminders off.</p>
@@ -37,7 +42,7 @@ p,li{color:var(--mute)}b{color:var(--ink)}a{color:inherit}
 <p>The microphone and camera are used only while you record, tune or use the beat coach, and the sound and picture stay on your device.</p>
 
 <h2>Credits</h2>
-<p>Music engraving by <a href="https://www.vexflow.com/" rel="noopener">VexFlow</a> (MIT) and <a href="https://opensheetmusicdisplay.org/" rel="noopener">OpenSheetMusicDisplay</a> (BSD-3-Clause); PDF reading by <a href="https://mozilla.github.io/pdf.js/" rel="noopener">PDF.js</a> (Apache-2.0); PDF writing by <a href="https://pdf-lib.js.org/" rel="noopener">pdf-lib</a> (MIT); fonts Inter, Playfair Display and Noto Sans (SIL Open Font License).</p>
+<p>Music engraving by <a href="https://www.vexflow.com/" rel="noopener">VexFlow</a> (MIT) and <a href="https://opensheetmusicdisplay.org/" rel="noopener">OpenSheetMusicDisplay</a> (BSD-3-Clause); QR codes by <a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener">qrcode-generator</a> (MIT); PDF reading by <a href="https://mozilla.github.io/pdf.js/" rel="noopener">PDF.js</a> (Apache-2.0); PDF writing by <a href="https://pdf-lib.js.org/" rel="noopener">pdf-lib</a> (MIT); fonts Inter, Playfair Display and Noto Sans (SIL Open Font License).</p>
 </main>
 </body>
 </html>

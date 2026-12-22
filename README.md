@@ -8,20 +8,27 @@ This repository is the **web app** version. It installs to a phone's Home Screen
 ```
 public/            the app (static files, no build step for the app itself)
   index.html       the whole app shell; each feature is a script beside it
+  auth.js          sign up, sign in, Continue with Google, two-step verification, the Account sheet
   web.js           web services the app asks for: AI, file saving, offline updates, install button
   onboard.js       welcome questions that build a personal practice plan
   push.js          reminders even when the app is closed (Web Push)
   sw.js            service worker: offline cache + showing reminders (version filled in by npm run build)
-  vendor/          VexFlow, OpenSheetMusicDisplay, pdf.js, pdf-lib and fonts, served locally
+  vendor/          VexFlow, OpenSheetMusicDisplay, pdf.js, pdf-lib, qrcode-generator and fonts, served locally
   manifest.webmanifest, icons/, _headers (security headers), privacy.html
 src/worker.ts      Cloudflare Worker: /api/ask (AI proxy) and /api/push/* (reminders), cron sender
-migrations/        D1 (SQLite) tables: reminder devices, scheduled reminders, daily AI usage counts
+src/auth.ts        accounts: /api/auth/* (passwords, sessions, Google, two-step verification)
+migrations/        D1 (SQLite) tables: accounts and sessions, reminder devices and reminders, AI usage counts
 scripts/           build-sw.mjs, ci-config.mjs (used by the deploy workflow), vapid-keys.mjs, make-icons.mjs
 .github/workflows/ deploy.yml: deploys to Cloudflare on every push to main
 ```
 
 ## How it works
 
+- **Accounts** (`public/auth.js`, `src/auth.ts`): before anything else, people create an account with email, username and password, or continue with Google. Then they turn on two-step verification with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy…); it is required for every account. They also save ten one-time recovery codes. Later sign-ins ask for the password and a 6-digit code. A forgotten password is reset with an authenticator or recovery code. **More → Account** shows the account, makes new recovery codes, signs out (here or everywhere) and deletes the account. The AI features need a signed-in account, and each account has its own daily allowance.
+  - Passwords are hashed with PBKDF2-SHA256 (100,000 iterations). Sessions are random tokens in HttpOnly cookies, stored only as hashes. Each 6-digit code works once.
+  - Guessing is slowed down: 8 wrong passwords for an account, or 20 from one address, lock sign-in for 15 minutes. 5 wrong codes end the sign-in.
+  - Practice data still stays in the browser, so it doesn't follow an account to another device.
+  - Email addresses aren't confirmed by email, because the server sends no mail. An account that never finishes two-step setup is deleted after a day, so a mistyped or someone else's address doesn't stay taken.
 - **Welcome questions** (`public/onboard.js`): on the first visit, the app asks what you play (and your voice type or instrument), your level, which days and how long you can practise, and up to three goals, plus an optional performance or audition date. It then builds a weekly plan from the answers: a daily warm-up, a main block for the top goal, and alternating blocks for the others, each linked to the tool it uses. The plan goes into the practice planner, with a countdown and checklist if you gave a date. The answers also set the streak goal, the instrument and the sight-reading level. The home screen shows today's sessions. To answer the questions again, use **More → Your instrument and goals**.
 - **Everything in `public/` is served as static files** by Cloudflare. A musician's data (repertoire, streak, planner, recordings) stays in their browser's storage. Nothing about them is kept on the server.
 - **The AI features** (score analysis, fingering, translations, recording feedback) call `/api/ask`. The Worker holds the Anthropic API key and forwards the request to Claude, then streams the answer back. Each visitor gets a daily allowance (`DAILY_LIMIT`), counted per hashed IP address. You can also require an access code (`ACCESS_CODE`).
@@ -47,12 +54,13 @@ On GitHub, open the repository's **Settings → Secrets and variables → Action
 | `ANTHROPIC_API_KEY` | the Anthropic key |
 | `CLOUDFLARE_API_TOKEN` | the Cloudflare token |
 | `CLOUDFLARE_ACCOUNT_ID` | the account ID |
-| `ACCESS_CODE` | optional, but recommended for a public site: a word people type once before using the AI features, so strangers can't spend your credit |
+| `ACCESS_CODE` | optional: anyone can create an account, so for a public site this extra word, typed once, limits the AI features to people you've told |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional: turn on **Continue with Google** (see below) |
 
 These are optional, on the **Variables** tab:
 
 - `CONTACT_EMAIL`: an address push services can write to about reminders.
-- `DAILY_LIMIT`: AI requests per visitor per day; 40 if unset.
+- `DAILY_LIMIT`: AI requests per account per day; 40 if unset.
 
 ### 3. Run it
 
@@ -62,6 +70,21 @@ Go to **Actions → Deploy to Cloudflare → Run workflow**. Every later push to
 - **Android:** in Chrome, tap **Install app**, or use the **Install** button in the app's footer.
 
 Reminders need no keys of your own: the server makes its reminder key pair on first use and keeps it in its database.
+
+### Continue with Google (optional)
+
+The Google button appears once both Google secrets are set. Deploy once first, so you know your site's address.
+
+1. Go to [Google Cloud console](https://console.cloud.google.com) and create a project, for example "Recital Studio".
+2. Open **Google Auth Platform → Get started**. Fill in the app name (Recital Studio) and a support email, choose **External** as the audience, and add your contact email.
+3. Under **Clients → Create client**, choose **Web application**. Add these and choose **Create**:
+   - **Authorized JavaScript origins:** your site, e.g. `https://recital-studio.<your-subdomain>.workers.dev`.
+   - **Authorized redirect URIs:** the same address followed by `/api/auth/google/callback`.
+4. Copy the **Client ID** and **Client secret** into the `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` repository secrets.
+5. Under **Audience**, choose **Publish app** so anyone can sign in, not just test users. The app asks Google only for the email address, so Google doesn't need to review it.
+6. Run the workflow again.
+
+If you add a custom domain later, add it to the client's origins and redirect URIs too.
 
 ### Good to know
 
@@ -81,6 +104,7 @@ npx wrangler d1 create recital-studio       # copy the database_id it prints int
 npm run db:init                             # makes the tables
 npx wrangler secret put ANTHROPIC_API_KEY   # paste the key when asked
 npx wrangler secret put ACCESS_CODE         # optional
+npx wrangler secret put GOOGLE_CLIENT_ID    # optional, with GOOGLE_CLIENT_SECRET: Continue with Google
 npm run deploy                              # prints the address
 ```
 
@@ -134,4 +158,5 @@ The bundled libraries keep their own licences, in `public/vendor/LICENSE-*.txt`:
 - OpenSheetMusicDisplay (BSD-3-Clause)
 - pdf.js (Apache-2.0)
 - pdf-lib (MIT)
+- qrcode-generator (MIT)
 - Inter, Playfair Display and Noto Sans (SIL Open Font License)

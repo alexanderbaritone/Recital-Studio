@@ -1440,6 +1440,7 @@ html{-webkit-tap-highlight-color:transparent}
  <ul class="sheetlist">
   <li><a href="#plan">Practice planner<small>Performances, goals and practice plans</small></a></li>
   <li><a href="#streak">Streak and reminders<small>Daily goal, monthly chart, notifications</small></a></li>
+  <li><button type="button" data-account>Account<small id="acctS">Username, two-step verification, sign out</small></button></li>
   <li><button type="button" data-ob="redo">Your instrument and goals<small>Answer the welcome questions again for a new plan</small></button></li>
   <li><button type="button" id="moreSnd">Sound and volume<small>Test the speaker, set the volume</small></button></li>
   <li><a href="privacy.html">Privacy and about<small>What's stored, and what goes to the AI service</small></a></li>
@@ -1463,6 +1464,7 @@ html{-webkit-tap-highlight-color:transparent}
 </div>
 
 <script src="web.js"></script>
+<script src="auth.js"></script>
 <script>
 window.RS={
  aiOff:()=>(window.RSWeb&&RSWeb.aiOff())||'The AI features aren\'t available here.',

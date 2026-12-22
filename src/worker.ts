@@ -4,10 +4,12 @@
  *
  *   /api/ask        the AI features (score analysis, fingering, IPA and translations, notes on pieces),
  *                   proxied to the Claude API so the API key never reaches the browser
+ *   /api/auth/*     accounts: sign up, sign in, Continue with Google, two-step verification (see auth.ts)
  *   /api/push/*     reminders that arrive while the app is closed (Web Push)
  *   cron            every 5 minutes, sends the reminders that are due
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { auth, authCleanup, whoIs } from "./auth";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -20,6 +22,8 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string; // mailto: or https: contact for push services
+  GOOGLE_CLIENT_ID?: string; // Continue with Google: an OAuth client from Google Cloud
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -32,6 +36,7 @@ export default {
     const path = url.pathname;
     try {
       if (path === "/api/ask") return req.method === "GET" ? askStatus(env) : await ask(req, env, ctx);
+      if (path.startsWith("/api/auth/")) return await auth(path.slice(10), req, env);
       if (path === "/api/push/key") return json({ key: (await vapidKeys(env)).pub });
       if (path.startsWith("/api/push/") && req.method === "POST") return await push(path.slice(10), req, env);
       if (path.startsWith("/api/")) return fail(404, "not_found", "Not found.");
@@ -42,7 +47,7 @@ export default {
     return env.ASSETS.fetch(req);
   },
   async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(sendDue(env));
+    ctx.waitUntil(Promise.all([sendDue(env), authCleanup(env)]));
   },
 } satisfies ExportedHandler<Env>;
 
@@ -62,13 +67,15 @@ type AskBody = { prompt?: unknown; images?: unknown; json?: unknown };
 async function ask(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (req.method !== "POST") return fail(405, "method", "Use POST.");
   if (!env.ANTHROPIC_API_KEY) return fail(503, "off", "The AI features aren't set up on this server.");
+  const me = await whoIs(req, env);
+  if (!me || me.state !== "ok") return fail(401, "signin", "Sign in to use the AI features.");
   if (env.ACCESS_CODE && !(await same(req.headers.get("x-access-code") || "", env.ACCESS_CODE)))
     return fail(401, "code", "Enter the access code to use the AI features.");
   if (Number(req.headers.get("content-length") || 0) > 12_000_000) return fail(413, "too_big", "That's too much to send at once. Try fewer pages.");
 
-  // a daily allowance per visitor keeps the bill predictable
+  // a daily allowance per account keeps the bill predictable
   const limit = Math.max(1, Number(env.DAILY_LIMIT) || 40);
-  const who = await sha256(req.headers.get("cf-connecting-ip") || "local");
+  const who = "u:" + me.user.id;
   const day = new Date().toISOString().slice(0, 10);
   const row = await env.DB.prepare(
     "INSERT INTO usage (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n",

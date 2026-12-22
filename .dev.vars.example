@@ -5,3 +5,6 @@ VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 # optional: people must type this once before using the AI features
 ACCESS_CODE=
+# optional: Continue with Google (an OAuth client from Google Cloud; see README)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

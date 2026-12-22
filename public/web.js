@@ -36,7 +36,9 @@ async function call(prompt,{images,onText,json}={},retry=true){
  const imgs=images&&images.length?await Promise.all(images.map(image)):[];
  let r;try{r=await fetch('api/ask',{method:'POST',headers:{'content-type':'application/json','x-access-code':getCode()},body:JSON.stringify({prompt,images:imgs,json:!!json})})}
  catch(e){throw err('offline','No connection. The AI features need the internet.')}
- if(r.status===401&&retry){if(await askCode())return call(prompt,{images,onText,json},false);throw err('code','The AI features need the access code.')}
+ if(r.status===401&&retry){const j=await r.clone().json().catch(()=>({}));
+  if(j.code==='signin'&&window.RSAuth){if(await RSAuth.require())return call(prompt,{images,onText,json},false);throw err('signin','Sign in to use the AI features.')}
+  if(await askCode())return call(prompt,{images,onText,json},false);throw err('code','The AI features need the access code.')}
  if(!r.ok){const j=await r.json().catch(()=>({}));throw err(j.code||'http_'+r.status,j.error||`The AI service couldn't answer (${r.status}).`)}
  // newline-delimited JSON: {"t": more text} … {"done": true} or {"error", "code"}
  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',end=null;

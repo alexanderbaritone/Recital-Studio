@@ -214,5 +214,5 @@ for(const ev of['rs-view','rs-plan','rs-practice'])addEventListener(ev,()=>{if(!
 RS.onboard=open;
 card();
 // first visit: the questions come before anything else
-if(!prof)open(false);
+if(!prof){if(window.RSAuth)RSAuth.ready.then(u=>{if(!prof&&(u||u===null))open(false)});else open(false)}
 }
