@@ -2,7 +2,9 @@
    The app works out the reminders for the coming week (streak reminders and the planner's sessions, countdowns
    and weekly review) and sends them to this site's server whenever they change. The server sends a push when
    one is due; the service worker fetches the text and shows it. While the app is visible, the in-app reminders
-   handle it instead, so nothing arrives twice. */
+   handle it instead, so nothing arrives twice.
+   Inside the phone app (mobile/, window.RSNative), the same reminders are scheduled as notifications on the phone
+   itself instead, so nothing goes to the server. */
 (()=>{
 const $=id=>document.getElementById(id);
 if(!$('mPush')||location.protocol==='file:')return;
@@ -10,11 +12,12 @@ const KEY='rs-push';
 let st=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}})()||{};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const rnd=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const supported='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const NATIVE=window.RSNative||null;
+const supported=!!NATIVE||('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window);
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const standalone=!!NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let pub=null;const keyReady=fetch('api/push/key',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>(pub=j&&j.key)||null).catch(()=>null);
-RSWeb.pushOn=()=>!!(st.on&&'Notification'in window&&Notification.permission==='granted');
+RSWeb.pushOn=()=>NATIVE?!!st.native:!!(st.on&&'Notification'in window&&Notification.permission==='granted');
 // the welcome questions turn reminders on through this, and show what it says
 RSWeb.pushEnable=async()=>{await enable();return{on:RSWeb.pushOn(),msg:$('mPushS').textContent}};
 
@@ -24,6 +27,9 @@ const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.sli
 async function shareId(){try{const c=await caches.open('rs-meta');await c.put('push-id',new Response(JSON.stringify({id:st.id,key:st.key})))}catch(e){}}
 
 async function enable(){const out=$('mPushS');out.textContent='';
+ if(NATIVE){let ok=false;try{ok=await NATIVE.call('notify-permission')}catch(e){}
+  if(!ok){st.native=false;keep();paint();$('mPushS').textContent='Notifications are off for Recital Studio. Turn them on in your phone\'s Settings, then try again.';return}
+  st.native=true;st.last='';keep();await sync(true);paint();$('mPushS').textContent='On. Reminders will arrive even when Recital Studio is closed.';return}
  if(!supported){out.textContent='This browser can\'t receive reminders while the app is closed.';return}
  if(ios&&!standalone){out.textContent='On iPhone and iPad, add Recital Studio to your Home Screen first (Share, then Add to Home Screen), open it from there, and turn this on.';return}
  if(!(await keyReady)){out.textContent='Reminders from the server aren\'t set up on this site.';return}
@@ -34,7 +40,8 @@ async function enable(){const out=$('mPushS');out.textContent='';
   const r=await post('subscribe',{sub:sub.toJSON()});if(!r.ok)throw new Error(r.status);
   st.on=true;st.last='';keep();await shareId();await sync(true);paint();out.textContent='On. Reminders will arrive even when Recital Studio is closed.'}
  catch(e){out.textContent='Reminders couldn\'t be turned on here. Try again later.'}}
-async function disable(){st.on=false;keep();paint();
+async function disable(){if(NATIVE){st.native=false;keep();paint();NATIVE.call('schedule',{items:[]}).catch(()=>{});$('mPushS').textContent='Off.';return}
+ st.on=false;keep();paint();
  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
  if(st.id)post('unsubscribe',{}).catch(()=>{});$('mPushS').textContent='Off.'}
 
@@ -63,19 +70,20 @@ function items(){const now=Date.now(),out=[],read=k=>{try{return JSON.parse(loca
  return out.filter(x=>x.at>now+30000).sort((a,b)=>a.at-b.at).slice(0,150)}
 
 let timer=0;
-async function sync(force,keepalive){if(!RSWeb.pushOn()||!st.id)return;const list=items(),sig=JSON.stringify(list);
+async function sync(force,keepalive){if(!RSWeb.pushOn()||!(st.id||NATIVE))return;const list=items(),sig=JSON.stringify(list);
  // send only when something changed, and at least once a day so the week stays covered
  const day=new Date().toDateString();if(!force&&sig===st.last&&st.day===day)return;
- try{const r=await post('schedule',{items:list},keepalive);if(r.ok){st.last=sig;st.day=day;keep()}}catch(e){}}
+ try{if(NATIVE){await NATIVE.call('schedule',{items:list});st.last=sig;st.day=day;keep();return}
+  const r=await post('schedule',{items:list},keepalive);if(r.ok){st.last=sig;st.day=day;keep()}}catch(e){}}
 const later=()=>{clearTimeout(timer);timer=setTimeout(()=>sync(),8000)};
 addEventListener('rs-practice',later);addEventListener('rs-plan',later);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(false,true)});
-setTimeout(()=>{if(RSWeb.pushOn())shareId().then(()=>sync())},4000);
+setTimeout(()=>{if(RSWeb.pushOn())(NATIVE?Promise.resolve():shareId()).then(()=>sync())},4000);
 
 /* ---------- the switch on the streak page ---------- */
 async function paint(){const box=$('mPush');const on=RSWeb.pushOn();
  if(!supported){box.innerHTML='This browser can\'t receive reminders while the app is closed. Use the calendar reminder below.';return}
- if(!(await keyReady)){box.innerHTML='Not set up on this site yet. Use the calendar reminder below.';return}
+ if(!NATIVE&&!(await keyReady)){box.innerHTML='Not set up on this site yet. Use the calendar reminder below.';return}
  box.innerHTML=`<label class="check"><input type="checkbox" id="mPushOn" ${on?'checked':''}> Remind me even when Recital Studio is closed</label>
  <span class="small" id="mPushS" role="status">${ios&&!standalone?'On iPhone and iPad this works once the app is on your Home Screen.':'Covers your streak reminders and the practice planner\'s reminders.'}</span>`;
  $('mPushOn').onchange=e=>e.target.checked?enable():disable()}

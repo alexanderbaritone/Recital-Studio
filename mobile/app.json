@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Recital Studio",
+    "slug": "recital-studio",
+    "scheme": "recitalstudio",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#5e0b1f",
+    "primaryColor": "#5e0b1f",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.alexanderbaritone.recitalstudio",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Recital Studio listens to your singing and playing for the tuner, the projection lab and recordings. Nothing is sent anywhere unless you ask for AI feedback.",
+        "NSCameraUsageDescription": "Recital Studio uses the camera to record practice videos and to follow your baton in the conducting coach.",
+        "NSPhotoLibraryUsageDescription": "Choose scores, recordings and videos from your library to practise with.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.alexanderbaritone.recitalstudio",
+      "adaptiveIcon": {
+        "backgroundColor": "#5e0b1f",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["RECORD_AUDIO", "CAMERA", "MODIFY_AUDIO_SETTINGS"],
+      "blockedPermissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "READ_CONTACTS", "SYSTEM_ALERT_WINDOW"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      ["expo-notifications", { "enableRemoteNotifications": false, "color": "#5e0b1f", "icon": "./assets/notification-icon.png" }],
+      "expo-web-browser",
+      "expo-sharing",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#5e0b1f" }]
+    ],
+    "extra": {
+      "siteUrl": ""
+    }
+  }
+}

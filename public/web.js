@@ -10,6 +10,8 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 /* ---------- saving files ---------- */
 const downloads={async save({filename,data}){
  const blob=data instanceof Blob?data:new Blob([data]);
+ // inside the phone app (mobile/), files go through the app's share sheet
+ if(window.RSNative){await RSNative.save(filename,blob);return}
  // on phones, recordings, videos and PDFs go through the share sheet (Save to Files, Drive, AirDrop…)
  if(coarse&&/^(audio|video)\/|pdf/.test(blob.type)&&navigator.canShare){const file=new File([blob],filename,{type:blob.type});
   if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:filename});return}catch(e){if(e&&e.name==='AbortError'){const x=new Error('declined');x.code='declined';throw x}}}}
@@ -87,7 +89,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){let asked=false;
 addEventListener('pointerdown',()=>{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})},{once:true});
 
 /* ---------- install ---------- */
-let prompt=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let prompt=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone||!!window.RSNative;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()});
 addEventListener('appinstalled',()=>{prompt=null;show()});
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

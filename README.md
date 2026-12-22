@@ -19,6 +19,7 @@ src/worker.ts      Cloudflare Worker: /api/ask (AI proxy) and /api/push/* (remin
 src/auth.ts        accounts: /api/auth/* (passwords, sessions, Google, two-step verification)
 migrations/        D1 (SQLite) tables: accounts and sessions, reminder devices and reminders, AI usage counts
 scripts/           build-sw.mjs, ci-config.mjs (used by the deploy workflow), vapid-keys.mjs, make-icons.mjs
+mobile/            the iPhone and Android app (Expo): the site full screen, plus notifications, share sheet, Google sign-in
 .github/workflows/ deploy.yml: deploys to Cloudflare on every push to main
 ```
 
@@ -141,14 +142,50 @@ npm install --no-save playwright && npx playwright install chromium
 npm run icons
 ```
 
-## Later: app stores
+## Phone app (Expo)
 
-The same `public/` folder can be wrapped with [Capacitor](https://capacitorjs.com) for the App Store and Google Play:
+`mobile/` is the app for iPhone and Android, built with [Expo](https://expo.dev). It shows the deployed site full screen (so the app is always the same Recital Studio, and updates to the site reach the app with no new release) and adds what a phone app needs:
 
-1. `npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android`.
-2. Run `npx cap init`, with `webDir: "public"`.
-3. In `web.js`, point `api/ask` at the deployed Worker's full URL.
-4. Swap Web Push for `@capacitor/push-notifications` or local notifications.
+- **Reminders as notifications:** practice reminders are scheduled on the phone itself, so they work with no server push.
+- **Saving files:** recordings, recovery codes and other downloads open the phone's share sheet (Save to Files, Drive, AirDrop…).
+- **Continue with Google:** opens in the phone's browser, because Google doesn't allow its sign-in inside apps. The server sends a one-time code back to the app through a `recitalstudio://` link. The code works only once, for three minutes, and only with a secret that never leaves the app.
+- **Phone basics:**
+  - The microphone and camera, with a short reason shown in the permission prompt.
+  - The Android back button closes sheets and goes back.
+  - A "Try again" screen when there's no connection.
+
+Only changes inside `mobile/` need a new app build.
+
+### Try it on your phone
+
+1. Deploy the site first (above).
+2. Put the site's address in `mobile/app.json`, under `expo.extra.siteUrl` (for example `"https://recital-studio.<your-subdomain>.workers.dev"`), and commit it.
+3. Then run:
+   ```bash
+   cd mobile
+   npm install
+   npx eas-cli@latest login     # your Expo account
+   npx eas-cli@latest init      # links the app to a project on expo.dev; commit the projectId it adds to app.json
+   npx eas-cli@latest build --profile preview --platform android   # an APK to install on an Android phone
+   ```
+   For a quick look without a build, `npx expo start` runs the app in Expo Go. Everything except Continue with Google works there.
+4. iPhone builds need an Apple Developer account ($99 a year): `npx eas-cli@latest build --profile preview --platform ios`, after registering your iPhone with `npx eas-cli@latest device:create`.
+
+### App Store and Google Play
+
+```bash
+npx eas-cli@latest build --profile production --platform all
+npx eas-cli@latest submit --platform ios       # and --platform android
+```
+
+Before sending it to review:
+
+- **Sign in with Apple:** Apple asks apps that offer Google sign-in to also offer Sign in with Apple (App Review Guideline 4.8). Add it, or hide Continue with Google in the iOS app, before submitting.
+- **Privacy:**
+  - The privacy policy is `https://<your-site>/privacy.html`.
+  - In the store's privacy questions, the app collects an email address and username for the account. It does no tracking and has no ads or analytics.
+- **Account deletion:** this is required, and it is in the app under More → Account → Delete account.
+- **The app's identifier:** `com.alexanderbaritone.recitalstudio`, in `app.json`. Change it before the first store build if you'd like another; it can't change afterwards.
 
 ## Credits and licences
 

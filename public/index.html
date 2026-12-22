@@ -714,6 +714,11 @@ html{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.clib,.ggrid{grid-template-columns:minmax(0,1fr)}.wlist{max-height:320px}}
 @media(max-width:600px){.searchbox{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap;overflow:visible}.tabs a{padding:8px 10px;font-size:14px;min-height:40px}.brand{font-size:20px}}
 @media(max-width:760px){.mgrid,.sgrid,.detail{grid-template-columns:minmax(0,1fr)}.drop{grid-template-columns:minmax(0,1fr)}.drop svg{display:none}}
+/* phones: a dropdown whose chosen option doesn't fit half the row takes the whole row (set by the script at the end) */
+.fctl>.field.wide,.cols2>.field.wide{grid-column:1/-1}
+select{text-overflow:ellipsis}
+/* room below the last control, so it can scroll clear of the round sound button */
+@media(max-width:760px){body{padding-bottom:calc(var(--tabh) + 64px)}}
 </style>
 </head>
 <body>
@@ -1552,5 +1557,17 @@ for(const d of document.querySelectorAll('.door[data-sec]')){const i=document.qu
 <script src="drills.js"></script>
 <script src="onboard.js"></script>
 <script>RS.show()</script>
+<script>
+/* Dropdowns sit two to a row on phones. One whose chosen option wouldn't fit (long names like "Crescendo, then
+   diminuendo" or a sight-reading level) gets the whole row instead of being cut off. */
+(()=>{const c=document.createElement('canvas').getContext('2d');let t=0;
+function fit(){for(const s of document.querySelectorAll('main:not([hidden]) :is(.fctl,.cols2)>.field>select')){if(!s.offsetParent)continue;const f=s.parentElement;f.classList.remove('wide');
+ const o=s.options[s.selectedIndex];if(!o)continue;const cs=getComputedStyle(s);c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+ // room for text: the box less its padding (the padding on the right holds the arrow)
+ if(c.measureText(o.text).width>s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)+1)f.classList.add('wide')}}
+const soon=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(fit)};
+for(const e of['rs-view','hashchange','resize','load'])addEventListener(e,()=>{soon();setTimeout(soon,400)});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')soon()},true);document.fonts&&document.fonts.ready.then(soon)})();
+</script>
 </body>
 </html>

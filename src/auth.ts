@@ -179,10 +179,12 @@ export async function auth(path: string, req: Request, env: Env): Promise<Respon
     if (path === "config") return json({ google });
     if (path === "me") {
       const w = await whoIs(req, env);
-      return w ? json({ state: w.state, user: publicUser(w.user) }) : fail(401, "signed_out", "Not signed in.");
+      // signed out is an ordinary answer here, not an error (a 401 would show up red in every visitor's console)
+      return w ? json({ state: w.state, user: publicUser(w.user) }) : json({ state: "signed_out" });
     }
     if (path === "google") return google ? googleStart(req, env) : fail(404, "off", "Google sign-in isn't set up on this site.");
     if (path === "google/callback") return google ? googleBack(req, env) : fail(404, "off", "Google sign-in isn't set up on this site.");
+    if (path === "handoff") return handoff(req, env);
     return fail(404, "not_found", "Not found.");
   }
   if (req.method !== "POST") return fail(405, "method", "Use POST.");
@@ -338,8 +340,30 @@ const back = (req: Request, hash: string, cookies: string[] = []) => {
   return new Response(null, { status: 302, headers: h });
 };
 
+/* Continue with Google from the phone app. Google doesn't allow its sign-in inside an app's web view, so the app
+   opens it in the phone's browser with ?app=<hash of a secret only the app knows>. When Google sends the person
+   back, the server hands the browser a one-time code in a recitalstudio:// link, which returns to the app; the
+   app then opens /api/auth/handoff with the code and its secret, and that sets the sign-in cookie inside the app.
+   Another app that catches the link gets nothing it can use without the secret. */
+export const APP_SCHEME = "recitalstudio";
+const appBack = (q: Record<string, string>, cookies: string[]) => {
+  const h = new Headers({ location: `${APP_SCHEME}://auth?${new URLSearchParams(q)}`, "cache-control": "no-store" });
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(null, { status: 302, headers: h });
+};
+async function handoff(req: Request, env: Env) {
+  const url = new URL(req.url), code = url.searchParams.get("code") || "", secret = url.searchParams.get("secret") || "";
+  if (!code || code.length > 100 || !secret || secret.length > 100) return back(req, "#signin-error=expired");
+  const h = await sha(code);
+  const row = await env.DB.prepare("DELETE FROM handoff WHERE h = ?1 RETURNING user_id, challenge, expires").bind(h).first<{ user_id: string; challenge: string; expires: number }>();
+  if (!row || row.expires < Date.now() || (await sha(secret)) !== row.challenge) return back(req, "#signin-error=expired");
+  return back(req, "", [await newSession(env, req, row.user_id, false)]);
+}
+
 async function googleStart(req: Request, env: Env) {
   const state = b64u(rand(16)), verifier = b64u(rand(32));
+  const app = new URL(req.url).searchParams.get("app") || "";
+  if (app && !/^[A-Za-z0-9_-]{43}$/.test(app)) return fail(400, "bad_request", "That sign-in link isn't right.");
   const challenge = b64u(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(verifier))));
   const q = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID!, redirect_uri: new URL("/api/auth/google/callback", req.url).toString(), response_type: "code",
@@ -347,15 +371,17 @@ async function googleStart(req: Request, env: Env) {
   });
   return new Response(null, {
     status: 302,
-    headers: { location: "https://accounts.google.com/o/oauth2/v2/auth?" + q, "set-cookie": cookie(GCOOKIE, `${state}.${verifier}`, 600, isSecure(req)), "cache-control": "no-store" },
+    headers: { location: "https://accounts.google.com/o/oauth2/v2/auth?" + q, "set-cookie": cookie(GCOOKIE, `${state}.${verifier}.${app}`, 600, isSecure(req)), "cache-control": "no-store" },
   });
 }
 
 async function googleBack(req: Request, env: Env) {
   const url = new URL(req.url), clear = cookie(GCOOKIE, "", 0, isSecure(req));
-  const [state, verifier] = readCookie(req, GCOOKIE).split(".");
-  if (url.searchParams.get("error")) return back(req, "#signin-error=cancelled", [clear]);
-  if (!state || !verifier || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return back(req, "#signin-error=expired", [clear]);
+  const [state, verifier, app] = readCookie(req, GCOOKIE).split(".");
+  // where the person goes next: back to this site, or (signed in from the phone app) back to the app
+  const err = (code: string) => (app ? appBack({ error: code }, [clear]) : back(req, "#signin-error=" + code, [clear]));
+  if (url.searchParams.get("error")) return err("cancelled");
+  if (!state || !verifier || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return err("expired");
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -364,14 +390,14 @@ async function googleBack(req: Request, env: Env) {
       redirect_uri: new URL("/api/auth/google/callback", req.url).toString(), grant_type: "authorization_code", code_verifier: verifier,
     }),
   });
-  if (!r.ok) { console.error("google token", r.status, await r.text().catch(() => "")); return back(req, "#signin-error=google", [clear]); }
+  if (!r.ok) { console.error("google token", r.status, await r.text().catch(() => "")); return err("google"); }
   // the ID token comes straight from Google over TLS, so its claims can be read without checking the signature (OIDC Core 3.1.3.7)
   const tok = (await r.json()) as { id_token?: string };
   let c: { iss?: string; aud?: string; sub?: string; email?: string; email_verified?: boolean; exp?: number };
-  try { c = JSON.parse(new TextDecoder().decode(b64uDec((tok.id_token || "").split(".")[1] || ""))); } catch { return back(req, "#signin-error=google", [clear]); }
+  try { c = JSON.parse(new TextDecoder().decode(b64uDec((tok.id_token || "").split(".")[1] || ""))); } catch { return err("google"); }
   if (!["https://accounts.google.com", "accounts.google.com"].includes(c.iss || "") || c.aud !== env.GOOGLE_CLIENT_ID || !c.sub || !c.exp || c.exp * 1e3 < Date.now())
-    return back(req, "#signin-error=google", [clear]);
-  if (!c.email || !c.email_verified) return back(req, "#signin-error=unverified", [clear]);
+    return err("google");
+  if (!c.email || !c.email_verified) return err("unverified");
   const email = c.email.toLowerCase();
 
   let u = await env.DB.prepare("SELECT * FROM users WHERE google_sub = ?1").bind(c.sub).first<User>();
@@ -379,10 +405,15 @@ async function googleBack(req: Request, env: Env) {
     const same = await env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(email).first();
     // an account made with a password: sign in with it (linking automatically would let anyone who signed up with
     // someone else's email take over their Google sign-in)
-    if (same) return back(req, "#signin-error=exists", [clear]);
+    if (same) return err("exists");
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO users (id, email, google_sub, created) VALUES (?1, ?2, ?3, ?4)").bind(id, email, c.sub, Date.now()).run();
     u = await env.DB.prepare("SELECT * FROM users WHERE id = ?1").bind(id).first<User>();
+  }
+  if (app) {
+    const code = b64u(rand(32));
+    await env.DB.prepare("INSERT INTO handoff (h, user_id, challenge, expires) VALUES (?1, ?2, ?3, ?4)").bind(await sha(code), u!.id, app, Date.now() + 3 * 60e3).run();
+    return appBack({ code }, [clear]);
   }
   return back(req, "", [clear, await newSession(env, req, u!.id, false)]);
 }
@@ -393,6 +424,7 @@ export async function authCleanup(env: Env) {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE expires < ?1").bind(now),
     env.DB.prepare("DELETE FROM attempts WHERE until < ?1").bind(now),
+    env.DB.prepare("DELETE FROM handoff WHERE expires < ?1").bind(now),
     // accounts that never finished setting up two-step verification within a day are removed, so an email
     // someone else typed in doesn't stay taken
     env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE totp IS NULL AND created < ?1)").bind(now - DAY),

@@ -19,7 +19,10 @@ let cfg={google:false},box=null,view='',data={},lastFocus=null,startMsg='';
 async function api(path,body){let r;
  try{r=await fetch('api/auth/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'}:{cache:'no-store',credentials:'same-origin'})}
  catch(e){return{ok:false,status:0,code:'offline',error:'No connection. Check your internet and try again.'}}
- const j=await r.json().catch(()=>({}));return{ok:r.ok,status:r.status,...j}}
+ const j=await r.json().catch(()=>({}));
+ // the server answers "signed out" as an ordinary reply; the rest of this file treats it like a 401
+ if(j.state==='signed_out')return{ok:false,status:401,code:'signed_out',error:'Not signed in.'};
+ return{ok:r.ok,status:r.status,...j}}
 
 /* ---------- look ---------- */
 const css=`.au{position:fixed;inset:0;z-index:110;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,var(--vel2),var(--vel));color:var(--cream);overscroll-behavior:contain}
