@@ -41,6 +41,7 @@ function detail(w){
   <div class="row"><button type="button" class="pill ${fav.has(key(w))?'on':''}" data-fav="${w.i}">${fav.has(key(w))?'♥ In my list':'♡ Add to my list'}</button>
   ${w.m&&RS.markBpm&&RS.markBpm(w.m)?`<button type="button" class="pill" data-met="${w.i}">Metronome at ${RS.markBpm(w.m)}</button>`:''}
   ${RS.openListening?`<button type="button" class="pill" data-ls="${w.i}">Listen</button>`:''}
+  ${RS.accompFor&&RS.accompFor(w)?`<button type="button" class="pill acc" data-acm="${w.i}">Sing with the piano</button>`:''}
   ${w.k==='v'?`<button type="button" class="pill" data-tr="${w.i}">IPA and translation</button>`:''}
   <button type="button" class="pill acc" data-ask="${w.i}" ${RS.hasSample?'':'hidden'}>Ask Claude for a full breakdown</button></div></div>`}
 
@@ -66,6 +67,7 @@ $('rlist').onclick=e=>{
  const f=e.target.closest('[data-fav]');if(f){const w=W[+f.dataset.fav];fav.has(key(w))?fav.delete(key(w)):fav.add(key(w));saveFav();render();return}
  const m=e.target.closest('[data-met]');if(m){const w=W[+m.dataset.met];RS.setTempo&&RS.setTempo(RS.markBpm(w.m));RS.go('metronome');return}
  const ls=e.target.closest('[data-ls]');if(ls){RS.openListening(W[+ls.dataset.ls]);return}
+ const am=e.target.closest('[data-acm]');if(am){const s=RS.accompFor(W[+am.dataset.acm]);if(s&&RS.openAccomp)RS.openAccomp(s);return}
  const tr=e.target.closest('[data-tr]');if(tr){RS.openTranslation&&RS.openTranslation(W[+tr.dataset.tr]);return}
  const a=e.target.closest('[data-ask]');if(a)ask(W[+a.dataset.ask],a)};
 

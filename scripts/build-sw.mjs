@@ -12,7 +12,7 @@ const files = [], pages = [];
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
     else if (name.endsWith(".html")) pages.push(relative(root, p)); // pages are fetched fresh, but still count towards the version
-    else if (!skip.has(name) && !name.startsWith(".") && !name.endsWith(".map") && !name.startsWith("LICENSE")) files.push(relative(root, p));
+    else if (!skip.has(name) && !name.startsWith(".") && !name.endsWith(".map") && !name.startsWith("LICENSE") && !name.endsWith(".md")) files.push(relative(root, p));
   }
 })(root);
 

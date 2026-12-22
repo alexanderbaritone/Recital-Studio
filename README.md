@@ -13,6 +13,8 @@ public/            the app (static files, no build step for the app itself)
   onboard.js       welcome questions that build a personal practice plan
   push.js          reminders even when the app is closed (Web Push)
   sw.js            service worker: offline cache + showing reminders (version filled in by npm run build)
+  accomp.js        the Accompanist: plays the piano part of a song or aria while a marker follows the score
+  scores/          the Accompanist's 41 scores (MusicXML, public domain)
   vendor/          VexFlow, OpenSheetMusicDisplay, pdf.js, pdf-lib, qrcode-generator and fonts, served locally
   manifest.webmanifest, icons/, _headers (security headers), privacy.html
 src/worker.ts      Cloudflare Worker: /api/ask (AI proxy) and /api/push/* (reminders), cron sender
@@ -30,6 +32,20 @@ mobile/            the iPhone and Android app (Expo): the site full screen, plus
   - Guessing is slowed down: 8 wrong passwords for an account, or 20 from one address, lock sign-in for 15 minutes. 5 wrong codes end the sign-in.
   - Practice data still stays in the browser, so it doesn't follow an account to another device.
   - Email addresses aren't confirmed by email, because the server sends no mail. An account that never finishes two-step setup is deleted after a day, so a mistyped or someone else's address doesn't stay taken.
+- **Accompanist** (`public/accomp.js`, Voice → Accompanist): sing with the piano. It has 41 songs and arias in Italian, German, French and English, including:
+  - Donaudy's "Spirate pur, spirate", Tosti, Leoncavallo's "Mattinata" and Verdi.
+  - Schubert, Schumann, Brahms and Strauss.
+  - Fauré, Hahn, Massenet and Viardot's "Scène d'Hermione".
+  - Arne, Quilter, Butterworth, Haydn and Shield.
+
+  How it works:
+  - The app engraves the full score and plays the composer's piano part, following repeats and endings. A marker moves through the music, and the page keeps it in view.
+  - You can choose any key six semitones up or down; the score is re-engraved in the new key. You can also set the speed (60–120%), count in, play your vocal line quietly, and hold the pauses (fermatas).
+  - To start anywhere, tap a bar or type its number. You can repeat a passage up to a chosen bar.
+  - Repertoire entries with a score get a **Sing with the piano** button.
+  - **Open your own score** plays any MusicXML file, leaving out the part with words. Use it for arias that aren't built in, such as the Arie antiche and opera arias; their published accompaniments are best taken from a real edition.
+
+  The scores come from the [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder) (CC0, public domain) and are unchanged; `public/scores/README.md` links each one to its source. Starting tempos are taken from the files, except three that were far slower than these songs are sung ("An die Musik", "Gretchen am Spinnrade" and "Ellens Gesang III"); the catalogue at the top of `accomp.js` sets those.
 - **Welcome questions** (`public/onboard.js`): on the first visit, the app asks what you play (and your voice type or instrument), your level, which days and how long you can practise, and up to three goals, plus an optional performance or audition date. It then builds a weekly plan from the answers: a daily warm-up, a main block for the top goal, and alternating blocks for the others, each linked to the tool it uses. The plan goes into the practice planner, with a countdown and checklist if you gave a date. The answers also set the streak goal, the instrument and the sight-reading level. The home screen shows today's sessions. To answer the questions again, use **More → Your instrument and goals**.
 - **Everything in `public/` is served as static files** by Cloudflare. A musician's data (repertoire, streak, planner, recordings) stays in their browser's storage. Nothing about them is kept on the server.
 - **The AI features** (score analysis, fingering, translations, recording feedback) call `/api/ask`. The Worker holds the Anthropic API key and forwards the request to Claude, then streams the answer back. Each visitor gets a daily allowance (`DAILY_LIMIT`), counted per hashed IP address. You can also require an access code (`ACCESS_CODE`).
@@ -196,4 +212,5 @@ The bundled libraries keep their own licences, in `public/vendor/LICENSE-*.txt`:
 - pdf.js (Apache-2.0)
 - pdf-lib (MIT)
 - qrcode-generator (MIT)
+- The Accompanist's scores: OpenScore Lieder Corpus (CC0)
 - Inter, Playfair Display and Noto Sans (SIL Open Font License)

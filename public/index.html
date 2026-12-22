@@ -714,6 +714,13 @@ html{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.clib,.ggrid{grid-template-columns:minmax(0,1fr)}.wlist{max-height:320px}}
 @media(max-width:600px){.searchbox{grid-template-columns:minmax(0,1fr)}.tabs{flex-wrap:wrap;overflow:visible}.tabs a{padding:8px 10px;font-size:14px;min-height:40px}.brand{font-size:20px}}
 @media(max-width:760px){.mgrid,.sgrid,.detail{grid-template-columns:minmax(0,1fr)}.drop{grid-template-columns:minmax(0,1fr)}.drop svg{display:none}}
+/* Accompanist */
+.acctl{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}.acctl .acsong{grid-column:1/-1}
+.acchk{gap:6px 20px;margin-top:6px}.acown{margin-top:14px;line-height:2}.acown .pill{margin:0 4px}
+.acbar{position:sticky;bottom:calc(var(--tabh) + 10px);z-index:30;display:flex;align-items:center;gap:10px;margin:14px 0;padding:8px 10px;color:var(--ink);border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px -14px #0007}
+.acbar .acplay{min-width:6.5em;justify-content:center;font-weight:700}.acpos{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);opacity:.75;white-space:nowrap}
+.acscore{min-height:200px;cursor:pointer;overflow-x:auto}
+@media(max-width:760px){.acbar{padding-right:64px}}
 /* phones: a dropdown whose chosen option doesn't fit half the row takes the whole row (set by the script at the end) */
 .fctl>.field.wide,.cols2>.field.wide{grid-column:1/-1}
 select{text-overflow:ellipsis}
@@ -745,7 +752,7 @@ select{text-overflow:ellipsis}
  <h1>Recital Studio</h1>
  <p class="lead">Six studios under one roof. Pick yours. <a class="homestk" href="#streak">Your practice streak and reminders</a> · <a class="homestk" href="#plan">Plan your year: performances, goals and practice</a></p>
  <div class="doors">
-  <a class="door" data-sec="voice" href="#voice-lab"><h2>Voice</h2><p>For singers: hear and see your projection, sight-sing in any key, listen closely to recordings, find arias and songs, and get the IPA and a translation of every text.</p><ul><li>Projection Lab</li><li>Sight singing, levels 1–8</li><li>Listening room</li><li>Vocal repertoire</li><li>IPA and translations</li><li>Score analyzer</li><li>Metronome</li></ul><span class="go">Open the voice studio</span></a>
+  <a class="door" data-sec="voice" href="#voice-lab"><h2>Voice</h2><p>For singers: hear and see your projection, sing with a piano accompanist that follows the score, sight-sing in any key, listen closely to recordings, find arias and songs, and get the IPA and a translation of every text.</p><ul><li>Projection Lab</li><li>Accompanist: 41 songs and arias</li><li>Sight singing, levels 1–8</li><li>Listening room</li><li>Vocal repertoire</li><li>IPA and translations</li><li>Score analyzer</li><li>Metronome</li></ul><span class="go">Open the voice studio</span></a>
   <a class="door" data-sec="piano" href="#piano-reading"><h2>Piano</h2><p>For pianists: sight reading on the grand staff in all 24 keys, a listening room, graded repertoire, and fingering printed on your own PDF.</p><ul><li>Sight reading, levels 1–8</li><li>Listening room</li><li>Piano repertoire</li><li>Fingering and score analysis</li><li>Metronome</li></ul><span class="go">Open the piano studio</span></a>
   <a class="door" data-sec="conduct" href="#conduct-library"><h2>Conducting</h2><p>For conductors: study symphonic scores, mark up your own and set your tempos, then check your beat patterns on video.</p><ul><li>Score library</li><li>Score markup</li><li>Beat coach</li><li>Metronome</li></ul><span class="go">Open the conducting studio</span></a>
   <a class="door" data-sec="strings" href="#strings-tune"><h2>Strings</h2><p>For violin, viola, cello and double bass: tune up and check your intonation, play scales against a drone with any bowing, and practise long bows.</p><ul><li>Tuner and intonation</li><li>Scales and drone</li><li>Long bows</li><li>String repertoire and excerpts</li><li>Listening room</li><li>Metronome drills</li></ul><span class="go">Open the strings studio</span></a>
@@ -920,6 +927,35 @@ select{text-overflow:ellipsis}
 </div></section>
 </main>
 
+<main id="v-accomp" class="view" hidden>
+<section class="band stage slim"><div class="wrap">
+ <h1>Accompanist</h1>
+ <p class="lead">Sing with the piano. Choose a song or aria and the piano plays its accompaniment while a marker moves through the score, so you always see where the music is. Pick the key and speed that suit your voice, start from any bar, or repeat a passage.</p>
+ <div class="fctl acctl">
+  <label class="field acsong"><span>Song or aria</span><select id="acSong"></select></label>
+  <label class="field"><span>Key</span><select id="acKey"></select></label>
+  <label class="field"><span>Speed</span><select id="acRate"></select></label>
+  <label class="field"><span>Start at bar</span><input id="acFrom" type="number" min="1" value="1" inputmode="numeric"></label>
+  <label class="field"><span>Repeat up to bar</span><input id="acTo" type="number" min="1" placeholder="No repeat" inputmode="numeric"></label>
+ </div>
+ <div class="row acchk">
+  <label class="check"><input type="checkbox" id="acCi"> Count in one bar</label>
+  <label class="check"><input type="checkbox" id="acGuide"> Play my vocal line quietly too</label>
+  <label class="check"><input type="checkbox" id="acHold"> Hold the pauses (fermatas)</label>
+ </div>
+ <p class="small acown"><span id="acSongOwn" hidden></span>Have the score of another aria as MusicXML (from MuseScore, Finale, Sibelius, Dorico or a download)? <label class="pill">Open your own score<input type="file" id="acFile" accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden></label> The part with words is taken to be your voice; the piano plays the rest.</p>
+</div></section>
+<section class="band acband"><div class="wrap">
+ <p class="fnote" id="acNote" hidden></p>
+ <div class="sspaper acscore" id="acScore" aria-label="Score. Tap a bar to start there."></div>
+ <div class="acbar" id="acBar" hidden>
+  <button type="button" class="pill acc acplay" id="acPlay" aria-pressed="false">Play</button>
+  <button type="button" class="pill" id="acRestart">Restart</button>
+  <span class="acpos" id="acPos" aria-live="off"></span>
+ </div>
+ <p class="small" id="acSrc"></p>
+</div></section>
+</main>
 <main id="v-listen" class="view" hidden>
 <section class="band stage slim"><div class="wrap">
  <h1 id="lsT">Listening room</h1>
@@ -1482,10 +1518,10 @@ const SEC={
  strings:{name:'Strings',tools:[['tune','Tuner','tune'],['scales','Scales and drone','scales'],['bows','Long bows','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
  brass:{name:'Brass',tools:[['tune','Tuner','tune'],['slurs','Lip slurs','slurs'],['tonguing','Tonguing','artic'],['breath','Long tones','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
  winds:{name:'Woodwinds',tools:[['tune','Tuner','tune'],['scales','Scales and drone','scales'],['tonguing','Tonguing','artic'],['breath','Long tones','breath'],['rep','Repertoire','repertoire'],['listen','Listening','listen'],['metronome','Metronome','metronome']]},
- voice:{name:'Voice',tools:[['lab','Projection Lab','lab'],['sight','Sight singing','sight'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['translate','IPA and translations','translate'],['score','Score analyzer','score'],['metronome','Metronome','metronome']]},
+ voice:{name:'Voice',tools:[['lab','Projection Lab','lab'],['accomp','Accompanist','accomp'],['sight','Sight singing','sight'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['translate','IPA and translations','translate'],['score','Score analyzer','score'],['metronome','Metronome','metronome']]},
  piano:{name:'Piano',tools:[['reading','Sight reading','reading'],['listen','Listening','listen'],['rep','Repertoire','repertoire'],['score','Fingering and analysis','score'],['metronome','Metronome','metronome']]},
  conduct:{name:'Conducting',tools:[['library','Score library','conductor'],['markup','Score markup','conductor'],['beat','Beat coach','conductor'],['metronome','Metronome','metronome']]}};
-const views=['home','streak','plan','lab','sight','reading','listen','repertoire','metronome','score','translate','conductor','tune','scales','slurs','artic','breath'];
+const views=['home','streak','plan','lab','accomp','sight','reading','listen','repertoire','metronome','score','translate','conductor','tune','scales','slurs','artic','breath'];
 const ALIAS={repertoire:'rep',conductor:'library',lab:'lab'};
 const parse=h=>{const m=/^(voice|piano|conduct|strings|brass|winds)-([a-z]+)$/.exec(h);if(!m)return null;const t=SEC[m[1]].tools.find(x=>x[0]===m[2]);return t?{sec:m[1],tool:t[0],view:t[2],label:t[1]}:null};
 // old links from before the sections existed
@@ -1541,6 +1577,7 @@ for(const d of document.querySelectorAll('.door[data-sec]')){const i=document.qu
 <script src="rep.js"></script>
 <script src="listen.js"></script>
 <script src="scoreplay.js"></script>
+<script src="accomp.js"></script>
 <script src="metro.js"></script>
 <script src="score.js"></script>
 <script src="finger.js"></script>

@@ -110,7 +110,9 @@ const hz=m=>M.A4*2**((m-69)/12);M.hz=hz;
 // timbres: partials [harmonic, amplitude, wave], low-pass multiple, attack (s), vibrato depth (fraction of pitch)
 const TIMB={voice:{p:[[1,1,'triangle'],[2,.25,'sine']],lp:6,att:.02},strings:{p:[[1,1,'sawtooth']],lp:5,att:.07,vib:.004},brass:{p:[[1,1,'sawtooth'],[2,.15,'sine']],lp:4,att:.035,sweep:1},
  reed:{p:[[1,1,'square'],[2,.18,'sine']],lp:5,att:.03},flute:{p:[[1,1,'sine'],[2,.14,'sine'],[3,.05,'sine']],lp:9,att:.05,vib:.003},organ:{p:[[1,1,'sine'],[2,.5,'sine'],[3,.25,'sine'],[4,.1,'sine']],lp:10,att:.2}};
-M.tone=(t,m,dur,vol=.2,kind='voice')=>{const a=M.actx(),g=a.createGain(),lp=a.createBiquadFilter(),f=hz(m),T=TIMB[kind]||TIMB.voice;lp.type='lowpass';g.connect(lp).connect(bus);
+// a group of notes that can be silenced together (out: a group's node; leave it out for the main mix)
+M.group=()=>{const a=M.actx(),node=a.createGain();node.connect(bus);return{node,stop(){const now=a.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(node.gain.value,now);node.gain.linearRampToValueAtTime(0,now+.08);setTimeout(()=>{try{node.disconnect()}catch(e){}},400)}}};
+M.tone=(t,m,dur,vol=.2,kind='voice',out)=>{const a=M.actx(),g=a.createGain(),lp=a.createBiquadFilter(),f=hz(m),T=TIMB[kind]||TIMB.voice;lp.type='lowpass';g.connect(lp).connect(out||bus);
  const lowBoost=Math.max(0,Math.min(1,(60-m)/24)),parts=kind==='piano'?[[1,1,'triangle'],[2,.35+.45*lowBoost,'sine'],[3,.12+.25*lowBoost,'sine'],[4,.06+.12*lowBoost,'sine']]:T.p,end=t+Math.max(.1,dur);
  const lpf=Math.min(9000,f*(kind==='piano'?8:T.lp));lp.frequency.value=lpf;if(T.sweep&&kind!=='piano'){lp.frequency.setValueAtTime(f*1.5,t);lp.frequency.exponentialRampToValueAtTime(lpf,t+.09)}
  let lfo=null;if(T.vib&&kind!=='piano'&&dur>.35){lfo=a.createOscillator();lfo.frequency.value=5.5;const lg=a.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*T.vib,t+.35);lfo.connect(lg);lfo.lg=lg}
